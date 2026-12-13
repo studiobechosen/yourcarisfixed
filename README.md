@@ -10,12 +10,19 @@ Demo website connecting drivers with local garages in Sutton Coldfield and North
 | Visitor | `/`, `/garages`, `/garage` | none |
 | Driver | `/login?as=driver` | pre-filled (`driver@demo.co.uk` / `demo1234`) |
 | Garage owner | `/login?as=garage` | pre-filled (`garage@demo.co.uk` / `demo1234`) |
+| Site owner | `/login?as=owner` | pre-filled (`owner@demo.co.uk` / `demo1234`) |
 
 The demo password is public on purpose. It protects nothing.
 
-**Full loop:** request quotes on the home page → log in as garage → build the quote → log in as driver → book → garage accepts, adds extra work and photos → driver approves, pays (demo card) and reviews.
+**Full loop**
+1. Driver: home page → reg and postcode → pick the job, or a symptom → date and photos → send.
+2. Garage: build an itemised quote (parts, labour, warranty, message).
+3. Driver: compare quotes, ask a question, book.
+4. Garage: accept → check in → health check → extra work for approval → quality check → handover.
+5. Driver: approve extras, pay with the demo card, view the invoice and warranty, review or report a problem.
+6. Site owner: verify garages, follow up problems, read contact messages.
 
-**Start again:** "Reset demo data" at the bottom of either dashboard.
+**Start again:** "Reset demo data" at the bottom of any dashboard.
 
 ## Run
 Static HTML, CSS and JavaScript, no build step: `npx serve .`
@@ -28,5 +35,7 @@ Pushes to `main` deploy on Vercel.
 - Register the domain and check the UK trade mark register
 - Replace stock photos (Unsplash) with real workshop photos
 - Remove `noindex`
+
+Icons: [Lucide](https://lucide.dev) (licence in `assets/LUCIDE-LICENSE.txt`). Fonts: Inter and DM Sans, self-hosted.
 
 Design: [Hassan Manzoor](https://www.linkedin.com/in/hassanmanzoorbhatti/)

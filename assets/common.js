@@ -73,7 +73,7 @@ window.YCF = (() => {
 
   // Show "My dashboard" instead of "Log in" once signed in
   const role = window.DB?.session.get();
-  if (role) $$('[data-account]').forEach(a => { a.textContent = 'My dashboard'; a.href = role === 'garage' ? '/dashboard' : '/driver'; });
+  if (role) $$('[data-account]').forEach(a => { a.textContent = 'My dashboard'; a.href = { driver: '/driver', garage: '/dashboard', owner: '/owner' }[role]; });
 
   return { $, $$, gbp, esc, count, onSee, reduce };
 })();

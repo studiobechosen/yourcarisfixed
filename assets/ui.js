@@ -12,8 +12,34 @@ window.UI = (() => {
   const daysTo = iso => Math.round((new Date(iso) - new Date(DB.day(0))) / 864e5);
   const carName = c => `${c.make} ${c.model} ${c.year}`;
   const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-  const STATUS = { pending: ['Waiting for garage', 'warn'], confirmed: ['Confirmed', ''], workshop: ['In the workshop', 'warn'], done: ['Fixed', ''], cancelled: ['Cancelled', 'grey'] };
-  const pill = (s, forGarage) => `<span class="pill ${STATUS[s][1]}">${forGarage && s === 'pending' ? 'Needs accepting' : STATUS[s][0]}</span>`;
+  const STATUS = { pending: ['Waiting for garage', 'warn'], confirmed: ['Time confirmed', ''], checkedin: ['Checked in', 'blue'], repair: ['Being repaired', 'blue'], ready: ['Ready to collect', ''], done: ['Completed', 'grey'], cancelled: ['Cancelled', 'grey'] };
+  const pill = (s, forGarage) => `<span class="pill ${STATUS[s][1]}">${forGarage && s === 'pending' ? 'Needs accepting' : forGarage && s === 'ready' ? 'Ready for handover' : STATUS[s][0]}</span>`;
+  const STEP_NAMES = { pending: 'Booked', confirmed: 'Time confirmed', checkedin: 'Checked in', repair: 'Repair', ready: 'Ready', done: 'Completed' };
+  const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  // Short progress bar for cards
+  const tracker = b => {
+    if (b.status === 'cancelled') return '<p class="note">This booking was cancelled.</p>';
+    const at = DB.STAGES.indexOf(b.status), done = b.status === 'done';
+    return `<div class="bar6" role="img" aria-label="Step ${at + 1} of 6: ${STATUS[b.status][0]}">${DB.STAGES.map((n, i) => `<i class="${i < at || done ? 'done' : i === at ? 'now' : ''}"></i>`).join('')}</div>
+      <p class="small">Step ${at + 1} of 6 · ${STEP_NAMES[b.status]}</p>`;
+  };
+  // Full history with times
+  const timeline = b => {
+    if (b.status === 'cancelled') return '<p class="note">This booking was cancelled.</p>';
+    const at = DB.STAGES.indexOf(b.status);
+    return `<ol class="track">${DB.STAGES.map((s, i) => {
+      const h = [...b.history].reverse().find(x => x.s === s);
+      return `<li class="${i < at || b.status === 'done' ? 'done' : i === at ? 'now' : ''}"><div><b>${STEP_NAMES[s]}</b>${h && i <= at ? `<span class="small">${stamp(h.at)}</span>` : ''}</div></li>`;
+    }).join('')}</ol>`;
+  };
+  const RAG = { g: ['Good', ''], a: ['Keep an eye on', 'warn'], r: ['Needs attention', 'red'] };
+  const healthHTML = b => `<ul class="health-list">${DB.HEALTH.filter(k => b.health?.[k]).map(k => `<li><span>${k}</span><span class="pill ${RAG[b.health[k]][1]}">${RAG[b.health[k]][0]}</span></li>`).join('')}</ul>`;
+  const quoteFacts = q => `<ul class="facts">
+    <li>${icon('shield-check')}${q.warranty}-month warranty</li>
+    <li>${icon('wrench')}${esc(q.parts)} parts</li>
+    <li>${icon('clock')}About ${q.hours} hr${q.hours > 1 ? 's' : ''}</li>
+    ${q.courtesy ? `<li>${icon('car')}Courtesy car</li>` : ''}</ul>`;
 
   const linesHTML = q => `<ul class="lines">${q.lines.map(l => `<li><span>${esc(l[0])}</span><span>${gbp(l[1])}</span></li>`).join('')}
     ${q.vat ? `<li class="vat"><span>VAT 20%</span><span>${gbp(q.vat)}</span></li>` : ''}
@@ -47,7 +73,7 @@ window.UI = (() => {
   function sheet() {
     if (dlg) return dlg;
     document.body.insertAdjacentHTML('beforeend', `<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
-      <div class="sheet-top"><div class="sheet-bar"><button type="button" class="round" data-x="back" aria-label="Back">←</button><span id="sheetTitle"></span><button type="button" class="round" data-x="close" aria-label="Close">×</button></div><div class="prog" aria-hidden="true"><i></i></div></div>
+      <div class="sheet-top"><div class="sheet-bar"><button type="button" class="round" data-x="back" aria-label="Back">${icon('arrow-left')}</button><span id="sheetTitle"></span><button type="button" class="round" data-x="close" aria-label="Close">${icon('x')}</button></div><div class="prog" aria-hidden="true"><i></i></div></div>
       <div class="sheet-body"></div><div class="sheet-foot"></div></dialog>`);
     dlg = $('#sheet');
     dlg.addEventListener('click', e => {
@@ -154,6 +180,22 @@ window.UI = (() => {
     return false;
   }
 
-  return { niceDate, daysTo, carName, stars, pill, STATUS, linesHTML, meterHTML, movePins, toast, show, close, confirm, pay, readPhoto, opts, validate,
+    function invoice(b) {
+    const g = DB.garageInfo(b.garageId), ok = b.extras.filter(e => e.status === 'approved');
+    const lines = [...b.lines, ...ok.map(e => [e.desc + ' (extra)', e.price])];
+    const vat = b.vat + ok.reduce((t, e) => t + Math.round(e.price * .2), 0);
+    const end = b.history.filter(h => h.s === 'done').pop();
+    const until = new Date(end ? end.at : Date.now()); until.setMonth(until.getMonth() + (b.warranty || 12));
+    show({ title: 'Invoice and warranty', html: `<div class="invoice"><h2>Demo invoice ${esc(b.id.toUpperCase())}</h2>
+      <p><b>${esc(g.name)}</b><br><span class="small">${esc(g.address || g.area)}</span></p>
+      <p style="margin-top:10px"><span class="small">Billed to</span><b>${esc(b.customer)}</b><br><span class="small">${esc(b.car.reg)} · ${esc(carName(b.car))}${b.checkin?.miles ? ' · ' + Number(b.checkin.miles).toLocaleString('en-GB') + ' miles' : ''}</span></p>
+      ${linesHTML({ lines, vat, total: DB.bookingTotal(b) })}
+      <p class="note ok">${icon('shield-check')}<span>Parts and labour warranty until <b>${until.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</b>.</span></p>
+      <p class="small">Example document. Not a VAT receipt.</p></div>`,
+      foot: `<button type="button" class="btn wide" data-print data-main>${icon('printer')} Print or save as PDF</button>`,
+      click: t => { if (t.hasAttribute('data-print')) print(); } });
+  }
+
+  return { invoice, stamp, tracker, timeline, healthHTML, quoteFacts, niceDate, daysTo, carName, stars, pill, STATUS, linesHTML, meterHTML, movePins, toast, show, close, confirm, pay, readPhoto, opts, validate,
     onClose: fn => { onClose = fn; } };
 })();

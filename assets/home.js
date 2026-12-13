@@ -1,4 +1,4 @@
-/* Home page: hero form, job tiles, MOT check, example quote, contact */
+/* Home page */
 (() => {
   const { $, $$, count, onSee, esc } = YCF;
   const hReg = $('#reg'), hPost = $('#postcode');
@@ -26,15 +26,18 @@
   $('#changeArea').addEventListener('click', () => { hPost.value = ''; hPost.focus(); });
 
   $('#pageTiles').innerHTML = FLOW.jobTiles(null);
-  $('#pageTiles').addEventListener('click', e => {
-    const t = e.target.closest('[data-job]');
-    if (t) FLOW.open(fromHero({ job: t.dataset.job }));
+  document.addEventListener('click', e => {
+    if (e.target.closest('#sheet')) return;
+    const t = e.target.closest('[data-job], [data-open], [data-symptom]');
+    if (!t) return;
+    e.preventDefault();
+    if (t.dataset.symptom !== undefined) return FLOW.open({ ...fromHero(), mode: 'sym', symptom: t.dataset.symptom || null });
+    FLOW.open(fromHero({ ...(t.dataset.job ? { job: t.dataset.job } : {}), ...(t.dataset.mobile !== undefined ? { mobile: true } : {}) }));
   });
-  $$('[data-open]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); FLOW.open(fromHero()); }));
-  // Links from other pages: /?quote or /?quote=brakes
+  // Links from other pages: /?quote or /?quote=brakes or /?help
   const q = new URLSearchParams(location.search);
-  if (q.has('quote')) {
-    FLOW.open(DB.JOBS[q.get('quote')] ? { job: q.get('quote') } : {});
+  if (q.has('quote') || q.has('help')) {
+    FLOW.open(q.has('help') ? { mode: 'sym' } : DB.JOBS[q.get('quote')] ? { job: q.get('quote') } : {});
     history.replaceState(null, '', location.pathname);
   }
 
@@ -53,13 +56,13 @@
   const sample = DB.totals([['Brake discs (pair)', 8640], ['Brake pads (set)', 3820], ['Wear sensor', 1250], ['Labour 1.4 hrs × £60', 8400]]);
   $('#sampleLines').innerHTML = UI.linesHTML(sample) + UI.meterHTML(sample.total, 28622);
   onSee($('#sampleLines'), () => UI.movePins($('#sampleLines')));
-  onSee($('#health'), () => { $('.gauge i').style.width = '78%'; });
 
   $('#contactForm').addEventListener('submit', e => {
     e.preventDefault();
     const form = e.target;
     if (!UI.validate(form, [['#mName', v => v.trim().length > 1, 'Enter your name.'], ['#mEmail', DB.validEmail, 'Enter an email address, for example name@example.com.'], ['#mText', v => v.trim().length > 4, 'Tell us how we can help.']], $('#mErr'))) return;
-    $('#contactDone').innerHTML = `<div class="tick pop" aria-hidden="true"></div><h3>Thanks, ${esc($('#mName').value.trim())}</h3><p>This is a demo, so your message was not sent.</p><button type="button" class="btn line sm" style="margin-top:14px">Write another</button>`;
+    DB.update(db => { db.contacts.unshift({ id: DB.uid('c'), name: $('#mName').value.trim(), email: $('#mEmail').value.trim(), text: $('#mText').value.trim(), at: Date.now() }); });
+    $('#contactDone').innerHTML = `<div class="tick pop">${icon('check')}</div><h3>Thanks, ${esc($('#mName').value.trim())}</h3><p>This is a demo, so your message stays in this browser. The site owner demo shows it.</p><button type="button" class="btn line sm" style="margin-top:14px">Write another</button>`;
     form.hidden = true; $('#contactDone').hidden = false;
     $('#contactDone button').onclick = () => { form.reset(); form.hidden = false; $('#contactDone').hidden = true; };
   });
