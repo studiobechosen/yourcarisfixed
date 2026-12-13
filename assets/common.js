@@ -65,5 +65,15 @@ window.YCF = (() => {
 
   $$('img').forEach(img => img.addEventListener('error', () => { img.style.visibility = 'hidden'; }));
 
+  addEventListener('input', e => {
+    if (!e.target.hasAttribute?.('aria-invalid')) return;
+    e.target.removeAttribute('aria-invalid');
+    e.target.closest('.field')?.classList.remove('bad');
+  });
+
+  // Show "My dashboard" instead of "Log in" once signed in
+  const role = window.DB?.session.get();
+  if (role) $$('[data-account]').forEach(a => { a.textContent = 'My dashboard'; a.href = role === 'garage' ? '/dashboard' : '/driver'; });
+
   return { $, $$, gbp, esc, count, onSee, reduce };
 })();

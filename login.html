@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Log in | Your Car Is Fixed</title>
+<meta name="description" content="Open the demo driver or garage dashboard.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Log in | Your Car Is Fixed">
+<meta property="og:description" content="Open the demo driver or garage dashboard.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" href="/assets/fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap">
+<a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#111"/><path d="M8.5 16.5l5 5 10-11" fill="none" stroke="#2fd3a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your Car Is Fixed</a>
+<nav class="nav-links" aria-label="Main"><a href="/">Drivers</a><a href="/garages">Find a garage</a><a href="/garage">For garages</a><a href="/#how">How it works</a></nav>
+<a class="login" href="/login" data-account>Log in</a>
+<a class="btn sm" href="/?quote">Get quotes</a>
+<button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<nav class="menu" id="menu" aria-label="Mobile" hidden><a href="/">Drivers</a><a href="/garages">Find a garage</a><a href="/garage">For garages</a><a href="/#how">How it works</a><a href="/login" aria-current="page" data-account>Log in</a></nav>
+
+<main id="main"><div class="wrap page">
+<h1>Log in</h1><p class="lede">This is a demo. The details are filled in, so just tap a button.</p>
+<div class="login-grid" id="loginGrid">
+<section class="login-card driver">
+<figure class="ph"><img src="https://images.unsplash.com/photo-1557598628-bdd7d0767917?auto=format&fit=crop&q=70&w=700&h=380" srcset="https://images.unsplash.com/photo-1557598628-bdd7d0767917?auto=format&fit=crop&q=70&w=350&h=190 350w, https://images.unsplash.com/photo-1557598628-bdd7d0767917?auto=format&fit=crop&q=70&w=700&h=380 700w, https://images.unsplash.com/photo-1557598628-bdd7d0767917?auto=format&fit=crop&q=70&w=1050&h=570 1050w" sizes="(min-width:760px) 480px, 100vw" width="700" height="380" alt="Driver smiling and holding car keys" decoding="async" fetchpriority="high"></figure>
+<div><h2>Driver</h2><p class="small">Compare quotes, track bookings and manage your cars.</p>
+<form data-role="driver" novalidate>
+<label class="lab" for="driverEmail">Email</label><input class="input" id="driverEmail" type="email" value="driver@demo.co.uk" autocomplete="off">
+<label class="lab" for="driverPass">Password</label><input class="input" id="driverPass" type="password" value="demo1234" autocomplete="off">
+<p class="err" role="alert" hidden style="margin-top:10px">Use the demo details. We’ve filled them in again.</p>
+<button class="btn wide" type="submit" style="margin-top:16px">Log in as driver</button>
+</form></div></section>
+<section class="login-card garage">
+<figure class="ph"><img src="https://images.unsplash.com/photo-1775590766345-c117265f0c1b?auto=format&fit=crop&q=70&w=700&h=380" srcset="https://images.unsplash.com/photo-1775590766345-c117265f0c1b?auto=format&fit=crop&q=70&w=350&h=190 350w, https://images.unsplash.com/photo-1775590766345-c117265f0c1b?auto=format&fit=crop&q=70&w=700&h=380 700w, https://images.unsplash.com/photo-1775590766345-c117265f0c1b?auto=format&fit=crop&q=70&w=1050&h=570 1050w" sizes="(min-width:760px) 480px, 100vw" width="700" height="380" alt="Mechanic using a wrench on an engine" decoding="async" fetchpriority="high"></figure>
+<div><h2>Garage owner</h2><p class="small">Quote for jobs, manage bookings and update your page.</p>
+<form data-role="garage" novalidate>
+<label class="lab" for="garageEmail">Email</label><input class="input" id="garageEmail" type="email" value="garage@demo.co.uk" autocomplete="off">
+<label class="lab" for="garagePass">Password</label><input class="input" id="garagePass" type="password" value="demo1234" autocomplete="off">
+<p class="err" role="alert" hidden style="margin-top:10px">Use the demo details. We’ve filled them in again.</p>
+<button class="btn wide" type="submit" style="margin-top:16px">Log in as garage owner</button>
+</form></div></section>
+</div></div></main>
+<footer><div class="wrap">
+<div class="foot">
+<div><a class="logo" href="/" style="color:#111"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#111"/><path d="M8.5 16.5l5 5 10-11" fill="none" stroke="#2fd3a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your Car Is Fixed</a><p class="small" style="margin-top:8px">Honest car repair quotes in Sutton Coldfield and North Birmingham.</p></div>
+<div><h4>Drivers</h4><a href="/garages">Find a garage</a><a href="/#mot">MOT reminder</a><a href="/#faq">Questions</a><a href="/#contact">Contact us</a><a href="/login?as=driver">Driver log in</a></div>
+<div><h4>Garages</h4><a href="/garage">For garages</a><a href="/garage#join">Join</a><a href="/login?as=garage">Garage log in</a><a href="/privacy">Privacy and terms</a></div>
+</div>
+<div class="legal">
+<p>Concept preview · Not a live service yet · Prices and data shown are examples.</p>
+<p>Photos are stock images from Unsplash, not of a partner garage.</p>
+<p>Website design with love by <a href="https://www.linkedin.com/in/hassanmanzoorbhatti/" target="_blank" rel="noopener">Hassan Manzoor</a></p>
+</div></div></footer>
+<script src="/assets/store.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/login.js"></script>
+</body>
+</html>

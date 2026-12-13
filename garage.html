@@ -20,11 +20,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap">
 <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#111"/><path d="M8.5 16.5l5 5 10-11" fill="none" stroke="#2fd3a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your Car Is Fixed</a>
-<nav class="nav-links" aria-label="Main"><a href="/">Drivers</a><a href="/garage" aria-current="page">For garages</a><a href="/#how">How it works</a></nav>
+<nav class="nav-links" aria-label="Main"><a href="/">Drivers</a><a href="/garages">Find a garage</a><a href="/garage" aria-current="page">For garages</a><a href="/#how">How it works</a></nav>
+<a class="login" href="/login" data-account>Log in</a>
 <a class="btn sm" href="#join">Join</a>
 <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
-<nav class="menu" id="menu" aria-label="Mobile" hidden><a href="/">Drivers</a><a href="/garage" aria-current="page">For garages</a><a href="/#how">How it works</a></nav>
+<nav class="menu" id="menu" aria-label="Mobile" hidden><a href="/">Drivers</a><a href="/garages">Find a garage</a><a href="/garage" aria-current="page">For garages</a><a href="/#how">How it works</a><a href="/login" data-account>Log in</a></nav>
 
 <main id="main">
 <section class="hero"><div class="wrap hero-grid">
@@ -36,7 +37,7 @@
 <ul class="risk"><li>First 6 months free</li><li>No card needed</li><li>Cancel any time</li></ul>
 </div>
 <div class="gshot">
-<figure class="ph"><img src="https://images.unsplash.com/photo-1628577478162-d4d00467c627?auto=format&fit=crop&q=70&w=900&h=700" srcset="https://images.unsplash.com/photo-1628577478162-d4d00467c627?auto=format&fit=crop&q=70&w=450&h=350 450w, https://images.unsplash.com/photo-1628577478162-d4d00467c627?auto=format&fit=crop&q=70&w=900&h=700 900w, https://images.unsplash.com/photo-1628577478162-d4d00467c627?auto=format&fit=crop&q=70&w=1350&h=1050 1350w" sizes="(min-width:960px) 600px, 100vw" width="900" height="700" alt="Mechanic smiling while working on a car" decoding="async" fetchpriority="high"></figure>
+<figure class="ph"><img src="https://images.unsplash.com/photo-1792792993730-bb1d16b96ff0?auto=format&fit=crop&q=70&w=900&h=700" srcset="https://images.unsplash.com/photo-1792792993730-bb1d16b96ff0?auto=format&fit=crop&q=70&w=450&h=350 450w, https://images.unsplash.com/photo-1792792993730-bb1d16b96ff0?auto=format&fit=crop&q=70&w=900&h=700 900w, https://images.unsplash.com/photo-1792792993730-bb1d16b96ff0?auto=format&fit=crop&q=70&w=1350&h=1050 1350w" sizes="(min-width:960px) 600px, 100vw" width="900" height="700" alt="Mechanic working on an engine" decoding="async" fetchpriority="high"></figure>
 <div class="float"><span class="tick"></span><div><b>New job: front brakes</b>BMW 320d · 1.2 miles <span class="eg">Example</span></div></div>
 </div>
 </div></section>
@@ -51,22 +52,13 @@
 </ul>
 </div></section>
 
-<section class="section" id="dashboard"><div class="wrap">
-<h2>One simple dashboard</h2>
-<p class="lede">Try it: open a request, build the quote and send it. Everything here is example data.</p>
-<div class="dash">
-<div class="dash-head"><div><h3>Your garage</h3><p class="small">Walmley <span class="eg">Example</span></p></div>
-<dl class="stats"><div><dt>New</dt><dd id="sNew">3</dd></div><div><dt>Booked</dt><dd id="sBooked">2</dd></div><div><dt>This week</dt><dd id="sValue">£0</dd></div></dl></div>
-<div class="tabs" role="tablist" aria-label="Dashboard">
-<button type="button" role="tab" id="t-req" aria-controls="p-req" aria-selected="true">Requests</button>
-<button type="button" role="tab" id="t-quote" aria-controls="p-quote" aria-selected="false" tabindex="-1">Quote</button>
-<button type="button" role="tab" id="t-book" aria-controls="p-book" aria-selected="false" tabindex="-1">Bookings</button>
-</div>
-<div class="panel" role="tabpanel" id="p-req" aria-labelledby="t-req"></div>
-<div class="panel" role="tabpanel" id="p-quote" aria-labelledby="t-quote" hidden></div>
-<div class="panel" role="tabpanel" id="p-book" aria-labelledby="t-book" hidden></div>
-<p class="toast" role="status" hidden></p>
-</div></div></section>
+<section class="section" id="dashboard"><div class="wrap split">
+<div><h2>Your garage dashboard</h2>
+<p class="lede">Everything for a job in one place. Try it now with one tap, no sign-up.</p>
+<ul class="ticks" style="margin-top:20px"><li>See new requests and build itemised quotes</li><li>Accept bookings and follow each job</li><li>Send extra work with a photo for approval</li><li>Add before and after photos</li><li>Message customers and reply to reviews</li><li>Update your prices, hours and public page</li></ul>
+<p style="margin-top:22px"><a class="btn" href="/login?as=garage">Open the demo dashboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div>
+<figure class="ph tall-ph rv"><img src="https://images.unsplash.com/photo-1599474151975-1f978922fa02?auto=format&fit=crop&q=70&w=800&h=900" srcset="https://images.unsplash.com/photo-1599474151975-1f978922fa02?auto=format&fit=crop&q=70&w=400&h=450 400w, https://images.unsplash.com/photo-1599474151975-1f978922fa02?auto=format&fit=crop&q=70&w=800&h=900 800w, https://images.unsplash.com/photo-1599474151975-1f978922fa02?auto=format&fit=crop&q=70&w=1200&h=1350 1200w" sizes="(min-width:960px) 600px, 100vw" width="800" height="900" alt="Mechanic working under a car on a ramp" decoding="async" loading="lazy"></figure>
+</div></section>
 
 <section class="section soft"><div class="wrap">
 <h2>How we’re different</h2>
@@ -87,7 +79,7 @@
 <ul class="chips"><li>MOT</li><li>Servicing</li><li>Brakes</li><li>Tyres</li><li>German cars</li><li>Mobile fitting</li></ul></div>
 <div class="site rv">
 <div class="site-bar"><i></i><i></i><i></i><span>yourcarisfixed/your-garage</span></div>
-<figure class="ph"><img src="https://images.unsplash.com/photo-1727893141025-35d62b3f4a03?auto=format&fit=crop&q=70&w=800&h=420" srcset="https://images.unsplash.com/photo-1727893141025-35d62b3f4a03?auto=format&fit=crop&q=70&w=400&h=210 400w, https://images.unsplash.com/photo-1727893141025-35d62b3f4a03?auto=format&fit=crop&q=70&w=800&h=420 800w, https://images.unsplash.com/photo-1727893141025-35d62b3f4a03?auto=format&fit=crop&q=70&w=1200&h=630 1200w" sizes="(min-width:960px) 600px, 100vw" width="800" height="420" alt="Example workshop photo on a garage page" decoding="async" loading="lazy"></figure>
+<figure class="ph"><img src="https://images.unsplash.com/photo-1676018366904-c083ed678e60?auto=format&fit=crop&q=70&w=800&h=420" srcset="https://images.unsplash.com/photo-1676018366904-c083ed678e60?auto=format&fit=crop&q=70&w=400&h=210 400w, https://images.unsplash.com/photo-1676018366904-c083ed678e60?auto=format&fit=crop&q=70&w=800&h=420 800w, https://images.unsplash.com/photo-1676018366904-c083ed678e60?auto=format&fit=crop&q=70&w=1200&h=630 1200w" sizes="(min-width:960px) 600px, 100vw" width="800" height="420" alt="Example workshop photo on a garage page" decoding="async" loading="lazy"></figure>
 <div class="site-body"><div><h3>Your garage name</h3><p class="small">Open Mon to Sat <span class="eg">Example</span></p></div><span class="pill grey">Reviews appear after bookings</span></div>
 </div></div></section>
 
@@ -105,21 +97,16 @@
 <label class="lab" for="gPost">Postcode</label><input class="input" id="gPost" autocomplete="postal-code" maxlength="8" required>
 <label class="lab" for="gPhone">Mobile number</label><input class="input" id="gPhone" type="tel" autocomplete="tel" maxlength="16" required>
 <p class="err" id="joinErr" role="alert" hidden style="margin-top:12px"></p>
-<button class="btn wide" type="submit" style="margin-top:18px">Try the sign-up</button>
-<p class="small" style="margin-top:10px;text-align:center">Preview only. Nothing is sent or saved.</p>
+<button class="btn wide" type="submit" style="margin-top:18px">Join and open my dashboard</button>
+<p class="small" style="margin-top:10px;text-align:center">Demo only. Saved on this device, not sent.</p>
 </form>
-<div id="joinDone" hidden tabindex="-1">
-<div class="tick pop" aria-hidden="true"></div><h3>That’s all it takes</h3>
-<p style="margin-top:6px">This is a preview, so nothing was sent or saved. When we go live, this is where <b id="joinName"></b> would join.</p>
-<button type="button" class="btn line sm" id="joinAgain" style="margin-top:16px">Start again</button>
-</div>
 </div></div></section>
 </main>
 <footer><div class="wrap">
 <div class="foot">
 <div><a class="logo" href="/" style="color:#111"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#111"/><path d="M8.5 16.5l5 5 10-11" fill="none" stroke="#2fd3a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Your Car Is Fixed</a><p class="small" style="margin-top:8px">Honest car repair quotes in Sutton Coldfield and North Birmingham.</p></div>
-<div><h4>Drivers</h4><a href="/#jobs">Choose a job</a><a href="/#how">How it works</a><a href="/#mot">MOT reminder</a><a href="/#health">Health score</a></div>
-<div><h4>Garages</h4><a href="/garage">For garages</a><a href="/garage#dashboard">Dashboard</a><a href="/garage#join">Join</a></div>
+<div><h4>Drivers</h4><a href="/garages">Find a garage</a><a href="/#mot">MOT reminder</a><a href="/#faq">Questions</a><a href="/#contact">Contact us</a><a href="/login?as=driver">Driver log in</a></div>
+<div><h4>Garages</h4><a href="/garage">For garages</a><a href="/garage#join">Join</a><a href="/login?as=garage">Garage log in</a><a href="/privacy">Privacy and terms</a></div>
 </div>
 <div class="legal">
 <p>Concept preview · Not a live service yet · Prices and data shown are examples.</p>
@@ -128,7 +115,10 @@
 </div></div></footer>
 
 <div class="sticky"><a class="btn wide" href="#join">Join as a founding garage</a></div>
+<script src="/assets/store.js"></script>
 <script src="/assets/common.js"></script>
-<script src="/assets/garage.js"></script>
+<script src="/assets/ui.js"></script>
+<script src="/assets/join.js"></script>
+
 </body>
 </html>
