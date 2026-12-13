@@ -308,7 +308,7 @@
 
   /* ---------- example quote and health score ---------- */
   const sample = quote('brakes', GARAGES[0]);
-  $('#sampleLines').innerHTML = linesHTML(sample) + meterHTML(sample, 28900);
+  $('#sampleLines').innerHTML = linesHTML(sample) + meterHTML(sample, 28622);
   onSee($('#sampleLines'), () => movePins($('#sampleLines')));
   onSee($('#health'), () => { $('.gauge i').style.width = '78%'; });
 })();
