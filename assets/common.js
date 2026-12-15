@@ -33,6 +33,7 @@ window.YCF = (() => {
     burger.addEventListener('click', () => set(menu.hidden));
     menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+    document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.menu, .burger')) { e.preventDefault(); e.stopPropagation(); set(false); } }, true);
   }
 
   $$('.rv').forEach(el => onSee(el, () => el.classList.add('in')));
@@ -73,7 +74,7 @@ window.YCF = (() => {
 
   // Show "My dashboard" instead of "Log in" once signed in
   const role = window.DB?.session.get();
-  if (role) $$('[data-account]').forEach(a => { a.textContent = 'My dashboard'; a.href = { driver: '/driver', garage: '/dashboard', owner: '/owner' }[role]; });
+  if (role) $$('[data-account]').forEach(a => { if (a.classList.contains('acct')) a.setAttribute('aria-label', 'My dashboard'); else a.textContent = 'My dashboard'; a.href = { driver: '/driver', garage: '/dashboard', owner: '/owner' }[role]; });
 
   return { $, $$, gbp, esc, count, onSee, reduce };
 })();

@@ -21,7 +21,7 @@
 
   function profile(g) {
     const own = g.id === 'g1' ? DB.load().garage : null, reviews = DB.reviewsFor(g.id);
-    document.title = g.name + ' | Your Car Is Fixed';
+    document.title = g.name + ' | I Need A Mechanic';
     root.innerHTML = `<p><a class="link" href="/garages">${icon('arrow-left')} All garages</a></p>
       <figure class="ph banner"><img src="${photo(g, 1200, 480)}" alt="${g.mobile ? 'Mobile mechanic' : 'Workshop'} (example photo)"></figure>
       <div class="profile">

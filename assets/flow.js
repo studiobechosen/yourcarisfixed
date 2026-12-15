@@ -6,7 +6,7 @@ window.FLOW = (() => {
 
   const jobTiles = sel => Object.entries(DB.JOBS).map(([k, j]) =>
     `<li><button type="button" class="tile" data-job="${k}" aria-pressed="${sel === k}">${icon(DB.ICON_FOR[k])}<span>${j.name}</span></button></li>`).join('');
-  const title = (n, name) => `Step ${n} of 5 · ${name}`;
+  const title = (n, name) => `Step ${n} of 3 · ${name}`;
 
   function open(preset = {}) {
     const me = DB.load().driver;
@@ -17,7 +17,7 @@ window.FLOW = (() => {
 
   /* 1. Car */
   function details() {
-    UI.show({ title: title(1, 'Your car'), progress: 20, html: `<h2>Which car is it?</h2>
+    UI.show({ title: title(1, 'Your car'), progress: 25, html: `<h2>Which car is it?</h2>
       <p class="small">Free for drivers. No card needed to get quotes.</p>
       <label class="lab" for="fReg">Number plate</label>
       <div class="field plate" style="margin:0"><span class="gb">UK</span><input id="fReg" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="Enter your reg" value="${esc(s.reg)}"></div>
@@ -54,18 +54,15 @@ window.FLOW = (() => {
   }
 
   function problem() {
-    const c = s.car, due = UI.daysTo(c.mot);
-    UI.show({ title: title(2, 'The problem'), progress: 40, back: details, html: `<h2>What’s going on?</h2>
+    const c = s.car;
+    const picking = s.mode === 'sym';
+    UI.show({ title: title(2, 'The job'), progress: 55, back: details, html: `<h2>${picking ? 'What have you noticed?' : 'What do you need?'}</h2>
       <div class="carbox">${carBox(c)}<button type="button" class="link" data-edit aria-expanded="false">Change</button></div>
-      ${c.known ? '' : '<p class="note">Demo details: we can’t look up real plates yet. Tap <b>Change</b> to set your make and model.</p>'}
       <div class="caredit" hidden><div class="two"><div><label class="lab" for="cMake">Make</label><select class="input" id="cMake">${UI.opts(DB.MAKES, c.make)}</select></div>
         <div><label class="lab" for="cModel">Model</label><input class="input" id="cModel" maxlength="30" value="${esc(c.model)}"></div>
         <div><label class="lab" for="cYear">Year</label><input class="input" id="cYear" type="number" inputmode="numeric" min="1970" max="2027" value="${c.year}"></div>
         <div><label class="lab" for="cFuel">Fuel</label><select class="input" id="cFuel">${UI.opts(DB.FUELS, c.fuel)}</select></div></div></div>
-      <p class="note ok">${icon('calendar')}<span>MOT ${due >= 0 ? `due in <b>${due} days</b>` : '<b>has run out</b>'} · Health score <b>${c.score}/100</b> <span class="eg">Example</span></span></p>
-      ${s.postcode && !DB.inArea(s.postcode) ? '<p class="note">We’re starting in Sutton Coldfield and North Birmingham. You can still try the demo.</p>' : ''}
-      <div class="seg full" role="group" aria-label="How would you like to choose?"><button type="button" data-mode="job" aria-pressed="${s.mode === 'job'}">I know the job</button><button type="button" data-mode="sym" aria-pressed="${s.mode === 'sym'}">Help me work it out</button></div>
-      ${s.mode === 'job' ? `<ul class="tiles">${jobTiles(s.job)}</ul>` : symptomBlock()}`,
+      ${picking ? `<p><button type="button" class="link" data-mode="job">${icon('arrow-left')} Back to all jobs</button></p>${symptomBlock()}` : `<ul class="tiles">${jobTiles(s.job)}</ul>`}`,
       foot: `<button type="button" class="btn wide" data-next data-main ${s.job ? '' : 'disabled'}>Continue</button>`,
       input: el => {
         if (el.closest('.caredit')) {
@@ -74,7 +71,7 @@ window.FLOW = (() => {
         }
       },
       click: t => {
-        const d = t.dataset, redraw = () => { const y = $('#sheet .sheet-body').scrollTop; problem(); $('#sheet .sheet-body').scrollTop = y; };
+        const d = t.dataset, redraw = () => problem();
         if (t.hasAttribute('data-edit')) {
           const box = $('#sheet .caredit');
           box.hidden = !box.hidden; t.setAttribute('aria-expanded', !box.hidden); t.textContent = box.hidden ? 'Change' : 'Done';
@@ -90,6 +87,7 @@ window.FLOW = (() => {
           redraw();
           $('#sheet .suggest')?.scrollIntoView({ block: 'nearest' });
         }
+        if (d.job === 'unsure') { s.mode = 'sym'; s.job = null; s.symptom = null; s.answer = null; return redraw(); }
         if (d.job) {
           s.job = d.job; s.symptom = null; s.answer = null;
           $$('#sheet [data-job]').forEach(b => b.setAttribute('aria-pressed', b === t));
@@ -99,30 +97,27 @@ window.FLOW = (() => {
       } });
   }
 
-  /* 3. Details */
-  const HOW_ICON = { dropoff: 'key-round', wait: 'timer', collect: 'truck', mobile: 'house' };
+  /* 3. When and where */
+  const HOW_SHORT = { dropoff: 'I’ll drop it off', collect: 'Collect it', mobile: 'Come to me' };
   const thumbs = () => s.photos.map((p, i) => `<span class="thumb"><img src="${p}" alt="Your photo ${i + 1}"><button type="button" data-unphoto="${i}" aria-label="Remove photo ${i + 1}">${icon('x')}</button></span>`).join('');
 
   function when() {
     const canMobile = DB.JOBS[s.job].mobile;
     if (!canMobile && s.how === 'mobile') s.how = 'dropoff';
-    UI.show({ title: title(3, 'Details'), progress: 60, back: problem, html: `<h2>How and when?</h2>
-      <p class="lab">How should it work?</p>
-      <ul class="choice">${Object.entries(DB.HOW).filter(([k]) => canMobile || k !== 'mobile').map(([k, v]) => `<li><button type="button" data-how="${k}" aria-pressed="${s.how === k}">${icon(HOW_ICON[k])}<span>${v}</span>${icon('circle-check', 'end')}</button></li>`).join('')}</ul>
-      <label class="check" id="courtesyRow" ${s.how === 'dropoff' ? '' : 'hidden'}><input type="checkbox" id="fCourtesy" ${s.courtesy ? 'checked' : ''}> I’d like a courtesy car if there is one</label>
-      <label class="lab" for="fDate">Preferred date</label><input class="input" id="fDate" type="date" min="${DB.day(0)}" value="${s.date}">
-      <p class="lab">Preferred time</p><div class="chips-pick">${DB.SLOTS.map(v => `<button type="button" data-slot="${v}" aria-pressed="${s.slot === v}">${v}</button>`).join('')}</div>
-      <label class="lab" for="fNote">Tell the garage more (optional)</label>
-      <textarea id="fNote" maxlength="300" placeholder="e.g. Started last week, worse on cold mornings">${esc(s.text)}</textarea>
-      <p class="lab">Photos (optional, up to 3)</p>
-      <div class="thumbs" id="thumbs">${thumbs()}</div>
-      <label class="upload">${icon('camera')} Add a photo<input type="file" accept="image/*" id="fPhoto"></label>
-      <p class="small">A photo of a light, leak or damage helps garages price it right.</p>`,
-      foot: '<button type="button" class="btn wide" data-next data-main>Continue</button>',
+    const [lo, hi] = DB.priceRange(s.job, s.how === 'mobile');
+    UI.show({ title: title(3, 'When'), progress: 85, back: problem, html: `<h2>Where and when?</h2>
+      <p class="small">${DB.JOBS[s.job].name} · usually ${gbp(lo)} to ${gbp(hi)} <span class="eg">Example</span></p>
+      <p class="lab">Where</p><div class="chips-pick">${Object.entries(HOW_SHORT).filter(([k]) => canMobile || k !== 'mobile').map(([k, v]) => `<button type="button" data-how="${k}" aria-pressed="${s.how === k}">${v}</button>`).join('')}</div>
+      <label class="lab" for="fDate">Date</label><input class="input" id="fDate" type="date" min="${DB.day(0)}" value="${s.date}">
+      <p class="lab">Time</p><div class="chips-pick">${DB.SLOTS.map(v => `<button type="button" data-slot="${v}" aria-pressed="${s.slot === v}">${v}</button>`).join('')}</div>
+      <details class="more" ${s.text || s.photos.length ? 'open' : ''}><summary>${icon('plus')} Add a note or photo (optional)</summary>
+        <label class="lab" for="fNote">Note for the garage</label><textarea id="fNote" maxlength="300" placeholder="e.g. Worse on cold mornings">${esc(s.text)}</textarea>
+        <div class="thumbs" id="thumbs">${thumbs()}</div>
+        <label class="upload">${icon('camera')} Add a photo<input type="file" accept="image/*" id="fPhoto"></label></details>`,
+      foot: '<button type="button" class="btn wide" data-send data-main>Get my quotes</button><p class="small">Free. Sending shares these details with garages.</p>',
       input: el => {
         if (el.id === 'fNote') s.text = el.value;
         if (el.id === 'fDate') s.date = el.value;
-        if (el.id === 'fCourtesy') s.courtesy = el.checked;
       },
       change: async el => {
         if (el.id !== 'fPhoto' || !el.files[0]) return;
@@ -133,93 +128,62 @@ window.FLOW = (() => {
       },
       click: t => {
         const d = t.dataset;
-        if (d.how) { s.how = d.how; $$('#sheet [data-how]').forEach(b => b.setAttribute('aria-pressed', b === t)); $('#courtesyRow').hidden = s.how !== 'dropoff'; }
+        if (d.how) { s.how = d.how; $$('#sheet [data-how]').forEach(b => b.setAttribute('aria-pressed', b === t)); }
         if (d.slot) { s.slot = d.slot; $$('#sheet [data-slot]').forEach(b => b.setAttribute('aria-pressed', b === t)); }
         if (d.unphoto !== undefined) { s.photos.splice(+d.unphoto, 1); $('#thumbs').innerHTML = thumbs(); }
-        if (t.hasAttribute('data-next')) {
+        if (t.hasAttribute('data-send')) {
           if (!s.date || s.date < DB.day(0)) return UI.toast('Choose today or a later date.');
-          check();
+          const sy = s.symptom && DB.SYMPTOMS[s.symptom];
+          const { known, ...car } = s.car;
+          s.requestId = DB.createRequest({ car, job: s.job, text: s.text, photos: s.photos, symptom: sy ? { name: sy.name, answer: s.answer } : null, how: s.how, postcode: s.postcode, date: s.date, slot: s.slot, courtesy: false });
+          if (!s.requestId) return UI.toast('No space left in this browser. Remove a photo or reset the demo.');
+          wait();
         }
       } });
   }
 
-  /* 4. Check and send */
-  function check() {
-    const [lo, hi] = DB.priceRange(s.job, s.how === 'mobile');
-    const sy = s.symptom && DB.SYMPTOMS[s.symptom];
-    const row = (k, v) => `<li><span>${k}</span><b>${v}</b></li>`;
-    UI.show({ title: title(4, 'Check'), progress: 80, back: when, html: `<h2>Check your request</h2>
-      <ul class="summary">${row('Car', esc(`${s.car.reg} · ${UI.carName(s.car)}`))}${row('Job', DB.JOBS[s.job].name)}${sy ? row('You noticed', `${sy.name}: ${s.answer}`) : ''}${row('How', DB.HOW[s.how])}${row('When', `${UI.niceDate(s.date)}, ${s.slot}`)}${row('Area', esc(s.postcode))}${s.photos.length ? row('Photos', s.photos.length) : ''}</ul>
-      <div class="guide"><span class="small">Price guide for this job</span><b>${gbp(lo)} to ${gbp(hi)}</b><span class="small">Including VAT · <span class="eg">Example</span></span></div>
-      <h3 class="sub">What happens next</h3>
-      <ol class="next"><li>Local garages see your request and send itemised quotes.</li><li>You compare price, warranty and reviews, then book one.</li><li>Nothing extra is done unless you approve it.</li></ol>
-      <label class="check"><input type="checkbox" id="fOk" checked> Share these details with garages so they can quote</label>
-      <p class="err" id="okErr" role="alert" hidden>Tick the box so garages can see your request.</p>`,
-      foot: '<button type="button" class="btn wide" data-send data-main>Send and get quotes</button><p class="small">You pay nothing to send</p>',
-      click: t => {
-        if (!t.hasAttribute('data-send')) return;
-        if (!$('#fOk').checked) { $('#okErr').hidden = false; return; }
-        const { known, ...car } = s.car;
-        s.requestId = DB.createRequest({ car, job: s.job, text: s.text, photos: s.photos, symptom: sy ? { name: sy.name, answer: s.answer } : null, how: s.how, postcode: s.postcode, date: s.date, slot: s.slot, courtesy: s.courtesy });
-        if (!s.requestId) return UI.toast('No space left in this browser. Remove a photo or reset the demo.');
-        wait();
-      } });
-  }
-
-  /* 5. Quotes */
+  /* Quotes */
   function wait() {
-    UI.show({ title: title(5, 'Quotes'), progress: 92, html: '<h2>Asking local garages…</h2><p class="small">Matching your car, job and area.</p><div class="quotes"><div class="skel"></div><div class="skel"></div></div>' });
+    UI.show({ title: 'Your quotes', progress: 100, html: '<h2>Asking local garages…</h2><p class="small">This takes a moment.</p><div class="quotes"><div class="skel"></div><div class="skel"></div></div>' });
     const id = s.requestId;
     setTimeout(() => { if ($('#sheet').open && s.requestId === id) quotes(id); }, 1200);
   }
 
-  const SORTS = { price: ['Lowest price', (a, b) => a.total - b.total], rating: ['Top rated', (a, b) => DB.garageInfo(b.garageId).rating - DB.garageInfo(a.garageId).rating], soon: ['Soonest', (a, b) => a.when.localeCompare(b.when)] };
   const request = id => DB.load().requests.find(x => x.id === id);
 
   function quotes(requestId) {
     s.requestId = requestId;
     const r = request(requestId);
     if (!r) return UI.close();
-    const list = [...r.quotes].sort(SORTS[sort][1]);
-    const low = list.length ? Math.min(...list.map(q => q.total)) : 0;
+    const list = [...r.quotes].sort((a, b) => a.total - b.total);
+    const low = list.length ? list[0].total : 0;
     const top = Math.max(0, ...list.map(q => DB.garageInfo(q.garageId).rating || 0));
     const tag = q => q.total === low ? '<span class="pill">Lowest price</span>' : list.length > 1 && DB.garageInfo(q.garageId).rating === top ? '<span class="pill blue">Top rated</span>' : '';
     const avg = list.length ? Math.round(list.reduce((t, q) => t + q.total, 0) / list.length * 1.04) : 0;
     const waiting = !r.declined && !r.mobile && !list.some(q => q.garageId === 'g1');
     const home = DB.garageInfo('g1'), verified = DB.load().verified;
-    UI.show({ title: title(5, 'Quotes'), progress: 100, html: `<h2>${list.length} quote${list.length === 1 ? '' : 's'} for ${r.job === 'mot' ? 'your MOT' : DB.JOBS[r.job].name.toLowerCase()}</h2>
-      <p class="small">Example quotes. You don’t have to accept any of them.</p>
+    UI.show({ title: 'Your quotes', progress: 100, html: `<h2>${list.length} quote${list.length === 1 ? '' : 's'} for ${r.job === 'mot' ? 'your MOT' : DB.JOBS[r.job].name.toLowerCase()}</h2>
+      <p class="small">Example quotes, lowest price first.</p>
       ${DB.JOBS[r.job].note ? `<p class="note">${DB.JOBS[r.job].note}</p>` : ''}
-      <div class="chips-pick sorts" role="group" aria-label="Sort quotes">${Object.entries(SORTS).map(([k, v]) => `<button type="button" data-sort="${k}" aria-pressed="${sort === k}">${v[0]}</button>`).join('')}</div>
       <div class="quotes">
-      ${waiting ? `<article class="q wait"><div class="q-top"><div><h3>${esc(home.name)}</h3><p class="meta">Your request is now in this garage’s dashboard</p></div><span class="pill warn">Waiting</span></div>
-        <div class="q-act one"><button type="button" class="btn alt sm" data-auto>Reply now (demo)</button></div></article>` : ''}
+      ${waiting ? `<article class="q wait"><div class="q-top"><div><h3>${esc(home.name)}</h3><p class="meta">Waiting for their price</p></div><span class="pill warn">Waiting</span></div>
+        <div class="q-row"><button type="button" class="btn alt sm" data-auto>Reply now (demo)</button></div></article>` : ''}
       ${list.map(q => { const g = DB.garageInfo(q.garageId); return `
         <article class="q${q.total === low ? ' best' : ''}">
           ${tag(q)}
           <div class="q-top"><div><h3><button type="button" class="plain" data-garage="${g.id}">${esc(g.name)}</button>${verified[g.id] ? icon('badge-check', 'tickb') : ''}</h3>
-          <p class="meta">★ ${g.rating || 'New'} (${g.reviews} review${g.reviews === 1 ? '' : 's'}) · ${g.miles} miles<br>Free from ${UI.niceDate(q.when)}</p></div><div class="q-price">${gbp(q.total)}</div></div>
-          ${UI.quoteFacts(q)}
-          ${q.message ? `<p class="said">“${esc(q.message)}”</p>` : ''}
-          ${UI.meterHTML(q.total, avg)}
-          <div class="q-detail" id="qd-${q.id}" hidden>${UI.linesHTML(q)}</div>
-          <div class="q-links"><button type="button" class="link" data-detail="qd-${q.id}" aria-expanded="false">See every line</button><button type="button" class="link" data-ask="${g.id}">Ask a question${r.chat[g.id]?.length ? ` (${r.chat[g.id].length})` : ''}</button></div>
-          <button type="button" class="btn wide sm" data-book="${q.id}">Book this garage</button>
-        </article>`; }).join('')}</div>
-      ${list.length > 1 ? `<button type="button" class="link" data-compare aria-expanded="false">Compare side by side</button><div class="table" id="cmp" hidden><table><thead><tr><th></th>${list.map(q => `<th>${esc(DB.garageInfo(q.garageId).name)}</th>`).join('')}</tr></thead><tbody>
-        ${[['Total', q => gbp(q.total)], ['Warranty', q => q.warranty + ' months'], ['Parts', q => esc(q.parts)], ['Time', q => 'About ' + q.hours + ' hr'], ['Courtesy car', q => q.courtesy ? 'Yes' : 'No'], ['First date', q => UI.niceDate(q.when)], ['Rating', q => '★ ' + (DB.garageInfo(q.garageId).rating || 'New')]].map(([k, f]) => `<tr><th>${k}</th>${list.map(q => `<td>${f(q)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}`,
+          <p class="meta">★ ${g.rating || 'New'} · ${g.miles} miles<br>${q.warranty}-month warranty · from ${UI.niceDate(q.when)}</p></div><div class="q-price">${gbp(q.total)}</div></div>
+          <div class="q-detail" id="qd-${q.id}" hidden>${UI.quoteFacts(q)}${q.message ? `<p class="said">“${esc(q.message)}”</p>` : ''}${UI.linesHTML(q)}${UI.meterHTML(q.total, avg)}
+            <p><button type="button" class="link" data-ask="${g.id}">Ask a question${r.chat[g.id]?.length ? ` (${r.chat[g.id].length})` : ''}</button></p></div>
+          <div class="q-row"><button type="button" class="btn line sm" data-detail="qd-${q.id}" aria-expanded="false">Details</button><button type="button" class="btn sm" data-book="${q.id}">Book</button></div>
+        </article>`; }).join('')}</div>`,
       click: t => {
         const d = t.dataset;
-        if (d.sort) { sort = d.sort; quotes(requestId); }
         if (t.hasAttribute('data-auto')) { DB.sendQuote(requestId, DB.autoQuote(r.job, 'g1')); quotes(requestId); }
         if (d.detail) {
           const el = $('#' + d.detail);
-          el.hidden = !el.hidden; t.setAttribute('aria-expanded', !el.hidden); t.textContent = el.hidden ? 'See every line' : 'Hide lines';
-        }
-        if (t.hasAttribute('data-compare')) {
-          const el = $('#cmp');
-          el.hidden = !el.hidden; t.setAttribute('aria-expanded', !el.hidden); t.textContent = el.hidden ? 'Compare side by side' : 'Hide comparison';
-          if (!el.hidden) el.scrollIntoView({ block: 'nearest' });
+          el.hidden = !el.hidden; t.setAttribute('aria-expanded', !el.hidden); t.textContent = el.hidden ? 'Details' : 'Hide';
+          if (!el.hidden) UI.movePins(el);
         }
         if (d.garage) garageCard(requestId, d.garage);
         if (d.ask) askGarage(requestId, d.ask);
@@ -242,7 +206,7 @@ window.FLOW = (() => {
     <li>${icon('users')}<span><b>${g.techs}</b> technician${g.techs > 1 ? 's' : ''}</span></li>
     <li>${icon('shield-check')}<span><b>${g.warranty}-month</b> warranty</span></li>
     ${(g.creds || []).map(c => `<li>${icon('check')}<span>${DB.CREDS[c]}</span></li>`).join('')}</ul>
-    <p class="small">${DB.load().verified[g.id] ? 'Checked by Your Car Is Fixed (example).' : 'Details given by the garage. Not yet checked.'}</p>`;
+    <p class="small">${DB.load().verified[g.id] ? 'Checked by I Need A Mechanic (example).' : 'Details given by the garage. Not yet checked.'}</p>`;
 
   function askGarage(requestId, gid) {
     const r = request(requestId), g = DB.garageInfo(gid);
@@ -264,7 +228,6 @@ window.FLOW = (() => {
   function confirmStep(requestId, quoteId) {
     const db = DB.load(), r = request(requestId), q = r.quotes.find(x => x.id === quoteId);
     const g = DB.garageInfo(q.garageId), me = db.driver;
-    let pay = 'garage';
     UI.show({ title: 'Book', back: () => quotes(requestId), html: `<h2>Confirm your booking</h2>
       <div class="carbox">${carBox(r.car)}</div>
       <p><b>${esc(g.name)}</b> · ${DB.JOBS[r.job].name}</p>${UI.quoteFacts(q)}
@@ -273,12 +236,10 @@ window.FLOW = (() => {
       <label class="lab" for="bPhone">Mobile number</label><input class="input" id="bPhone" type="tel" autocomplete="tel" maxlength="16" value="${esc(me.phone)}">
       <div class="two"><div><label class="lab" for="bDate">Date</label><input class="input" id="bDate" type="date" min="${DB.day(0)}" value="${r.date > q.when ? r.date : q.when}"></div>
       <div><label class="lab" for="bSlot">Time</label><select class="input" id="bSlot">${UI.opts(DB.SLOTS, r.slot)}</select></div></div>
-      <p class="lab">Payment</p><ul class="choice"><li><button type="button" data-pm="garage" aria-pressed="true">${icon('store')}<span>Pay the garage after the work</span>${icon('circle-check', 'end')}</button></li>
-      <li><button type="button" data-pm="card" aria-pressed="false">${icon('credit-card')}<span>Pay now by card (demo)</span>${icon('circle-check', 'end')}</button></li></ul>
+      <p class="note">You pay the garage after the work is done.</p>
       <p class="err" id="bErr" role="alert" hidden></p>`,
       foot: '<button type="button" class="btn wide" data-confirm data-main>Confirm booking</button><p class="small">Free to cancel before work starts</p>',
       click: t => {
-        if (t.dataset.pm) { pay = t.dataset.pm; $$('#sheet [data-pm]').forEach(b => b.setAttribute('aria-pressed', b === t)); }
         if (!t.hasAttribute('data-confirm')) return;
         const root = $('#sheet .sheet-body');
         if (!UI.validate(root, [['#bName', v => v.trim().length > 1, 'Enter your name.'], ['#bPhone', DB.validPhone, 'Enter a UK phone number, for example 07700 900123.'], ['#bDate', v => v >= DB.day(0), 'Choose today or a later date.']], $('#bErr'))) return;
@@ -286,8 +247,7 @@ window.FLOW = (() => {
         DB.update(d => { d.driver.name = name; d.driver.phone = phone; const rr = d.requests.find(x => x.id === requestId); rr.customer = name; rr.phone = phone; });
         const id = DB.book(requestId, quoteId, { date, slot });
         if (!id) return;
-        if (pay === 'card') UI.pay(q.total, () => { DB.update(d => { d.bookings.find(x => x.id === id).paid = 'card'; }); done(id); });
-        else done(id);
+        done(id);
       } });
   }
 
@@ -295,7 +255,7 @@ window.FLOW = (() => {
     const b = DB.load().bookings.find(x => x.id === id), g = DB.garageInfo(b.garageId);
     UI.show({ title: 'Booked', html: `<div class="tick pop">${icon('check')}</div><h2>Booking sent (demo)</h2>
       <p><b>${esc(g.name)}</b></p>
-      <p class="small">${DB.JOBS[b.job].name} · ${esc(UI.carName(b.car))} · ${UI.niceDate(b.date)}, ${b.slot} · ${gbp(b.total)}${b.paid ? ' · paid by demo card' : ''}</p>
+      <p class="small">${DB.JOBS[b.job].name} · ${esc(UI.carName(b.car))} · ${UI.niceDate(b.date)}, ${b.slot} · ${gbp(b.total)}</p>
       <h3 class="sub">What happens now</h3>
       <ol class="next"><li>The garage confirms your time.</li><li>You drop off, wait, or they come to you.</li><li>Follow each step, approve any extra work and see photos.</li></ol>`,
       foot: '<button type="button" class="btn wide" data-dash data-main>Track my booking</button>',

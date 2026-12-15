@@ -194,8 +194,6 @@
       <div class="card-act"><button type="button" class="btn sm" data-new="${esc(c.reg)}">Get quotes</button><button type="button" class="btn alt sm" data-car="${esc(c.reg)}">Details and history</button></div></article>`;
   };
 
-  const quick = [['receipt-text', 'Get quotes', 'data-new=""'], ['circle-question-mark', 'Help me work it out', 'data-help'], ['car', 'Add a car', 'data-add']];
-
   APP.start({
     role: 'driver',
     who: () => DB.load().driver.name,
@@ -205,9 +203,7 @@
         html: () => {
           const me = DB.load().driver, active = mine().filter(b => ACTIVE.includes(b.status));
           const extras = pendingExtras(), soon = DB.load().cars.filter(c => UI.daysTo(c.mot) < 60);
-          return `<div class="hello"><div><h1>Hi ${esc(me.name.split(' ')[0])}</h1><p>${extras.length ? 'A garage is waiting for your answer.' : active.length ? 'Here’s where your car is up to.' : 'What does your car need today?'}</p><button type="button" class="btn light" data-new="">Get new quotes</button></div>
-            <figure class="ph"><img src="${DB.img('1794208635271-c8d3c0f8e210', 640, 420)}" alt="Happy driver giving a thumbs up"></figure></div>
-            <ul class="quick">${quick.map(([i, n, a]) => `<li><button type="button" ${a}>${icon(i)}<span>${n}</span></button></li>`).join('')}</ul>
+          return `<div class="hello"><div><h1>Hi ${esc(me.name.split(' ')[0])}</h1><p>${extras.length ? 'A garage is waiting for your answer.' : active.length ? 'Here’s where your car is up to.' : 'What does your car need today?'}</p><button type="button" class="btn light" data-new="">Get new quotes</button></div></div>
             ${extras.length ? `<h2>Needs your OK</h2><div class="cards">${extras.map(extraCard).join('')}</div>` : ''}
             <h2>Active bookings</h2>${active.length ? `<div class="cards">${active.map(bookingCard).join('')}</div>` : APP.empty('No active bookings.', '<button type="button" class="btn sm" data-new="">Get quotes</button>', 'calendar')}
             ${reqs().length ? `<h2>Quotes waiting</h2><div class="cards">${reqs().map(reqCard).join('')}</div>` : ''}

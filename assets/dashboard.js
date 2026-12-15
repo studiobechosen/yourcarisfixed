@@ -32,29 +32,25 @@
       const t = read();
       $('#sum').innerHTML = UI.linesHTML(t);
       $('#sheet [data-send]').disabled = !t.total;
-      // What makes a driver say yes
-      const checks = [[$('#qMsg').value.trim().length > 15, 'A short personal message'], [+$('#qWar').value >= 12, '12 months warranty or more'], [j.mot || $$('#rows .row').length > 0, 'Parts listed one by one'], [!!$('#when').value && $('#when').value <= DB.day(3), 'A date within 3 days']];
-      const n = checks.filter(c => c[0]).length;
-      $('#strength').innerHTML = `<div class="meterbar"><i style="width:${n * 25}%"></i></div><p><b>Quote strength: ${['Basic', 'Basic', 'Good', 'Strong', 'Excellent'][n]}</b></p>
-        <ul class="ticked">${checks.map(([ok, label]) => `<li class="${ok ? '' : 'off'}">${icon(ok ? 'circle-check' : 'plus')}${label}</li>`).join('')}</ul>`;
     };
     UI.show({ title: old ? 'Edit quote' : 'Build quote', html: `<h2>${j.name} for ${esc(r.customer)}</h2>
       ${APP.summary(r)}
       <ul class="summary"><li><span>Wants</span><b>${UI.niceDate(r.date)}, ${r.slot}</b></li><li><span>How</span><b>${DB.HOW[r.how]}</b></li>${r.courtesy ? '<li><span>Courtesy car</span><b>Asked for</b></li>' : ''}</ul>
       ${APP.told(r)}
-      <h3 class="sub">Parts</h3><div id="rows">${(old ? old.lines.filter(l => !/^(Labour|MOT test)/.test(l[0])) : j.parts).map(p => rowHTML(...p)).join('')}</div>
+      <h3 class="sub">Price</h3><div id="rows">${(old ? old.lines.filter(l => !/^(Labour|MOT test)/.test(l[0])) : j.parts).map(p => rowHTML(...p)).join('')}</div>
       <button type="button" class="link" data-add>${icon('plus')} Add a part</button>
       ${j.mot ? `<label class="lab" for="mot">MOT test fee (£, max 54.85)</label><input class="input" id="mot" type="number" inputmode="decimal" step="0.01" min="0" max="54.85" value="${(g.motPrice / 100).toFixed(2)}">`
         : `<div class="two"><div><label class="lab" for="hours">Labour hours</label><input class="input" id="hours" type="number" inputmode="decimal" min="0" step="0.1" value="${j.hours}"></div>
         <div><label class="lab" for="rate">Rate per hour (£)</label><input class="input" id="rate" type="number" inputmode="decimal" min="0" step="1" value="${g.rate / 100}"></div></div>`}
+      <div class="sum" id="sum" aria-live="polite"></div>
+      <details class="more"><summary>${icon('plus')} Warranty, date and message</summary>
       <p class="lab">Parts quality</p>${chips('parts', ['Genuine', 'OE quality', 'Budget'], parts)}
       <div class="two"><div><label class="lab" for="qWar">Warranty</label><select class="input" id="qWar">${[3, 6, 12, 24].map(m => `<option value="${m}"${m === (old?.warranty || g.warranty) ? ' selected' : ''}>${m} months</option>`).join('')}</select></div>
         <div><label class="lab" for="qTime">Time needed (hours)</label><input class="input" id="qTime" type="number" inputmode="numeric" min="1" max="40" value="${old?.hours || Math.max(1, Math.ceil(j.hours + .5))}"></div></div>
       <label class="lab" for="when">Earliest date</label><input class="input" id="when" type="date" min="${DB.day(0)}" value="${old?.when || (r.date >= DB.day(0) ? r.date : DB.day(1))}">
       <label class="check"><input type="checkbox" id="qCar" ${(old ? old.courtesy : g.courtesy) ? 'checked' : ''}> Courtesy car available</label>
       <label class="lab" for="qMsg">Message to the driver</label><textarea id="qMsg" maxlength="300" placeholder="Say what you’ll check and why they can trust you">${esc(old ? old.message : g.reply)}</textarea>
-      <div class="sum" id="sum" aria-live="polite"></div>
-      <div class="strength" id="strength"></div>
+      </details>
       <p class="err" id="qErr" role="alert" hidden></p>`,
       foot: '<button type="button" class="btn wide" data-send data-main>Send quote</button>',
       ready: sum, input: sum, change: sum,
@@ -96,17 +92,18 @@
   function job(id) {
     const b = get(id);
     let extraPhoto = null, fuel = 'Half', method = 'Card at the garage';
-    const health = { ...(b.health || {}) };
+    const health = b.health ? { ...b.health } : Object.fromEntries(DB.HEALTH.map(k => [k, 'g']));
     const waiting = b.extras.some(e => e.status === 'pending');
     const stage = {
       pending: () => [`<p class="note">${icon('clock')}<span>Confirm the time. Drivers choose garages that answer quickly.</span></p>
         <div class="two"><div><label class="lab" for="jDate">Date</label><input class="input" id="jDate" type="date" min="${DB.day(0)}" value="${b.date}"></div><div><label class="lab" for="jSlot">Time</label><select class="input" id="jSlot">${UI.opts(DB.SLOTS, b.slot)}</select></div></div>`, 'Accept booking'],
       confirmed: () => [`<h3 class="sub">Check the car in</h3><label class="lab" for="miles">Mileage</label><input class="input" id="miles" type="number" inputmode="numeric" min="0" value="${b.car.miles || ''}">
+        <label class="check"><input type="checkbox" id="keys"> I have the keys</label>
+        <details class="more"><summary>${icon('plus')} Fuel and marks</summary>
         <p class="lab">Fuel level</p>${chips('fuel', ['Low', 'Quarter', 'Half', 'Full'], fuel)}
         <label class="lab" for="damage">Marks or damage already there</label><input class="input" id="damage" maxlength="120" placeholder="e.g. Scratch on rear bumper">
-        <label class="check"><input type="checkbox" id="keys"> I have the keys</label><p class="small">The driver sees this record. It protects you both.</p>`, 'Check car in'],
-      checkedin: () => [`<h3 class="sub">Health check</h3><p class="small">Mark each item. The driver sees the result, which builds trust.</p>
-        <p><button type="button" class="link" data-allgood>Mark all good</button></p>
+        </details>`, 'Check car in'],
+      checkedin: () => [`<h3 class="sub">Health check</h3><p class="small">All marked good. Change only what needs attention.</p>
         <ul class="rag">${DB.HEALTH.map(k => `<li><span>${k}</span><span role="group" aria-label="${k}">${[['g', 'Good'], ['a', 'Watch'], ['r', 'Fix']].map(([v, n]) => `<button type="button" class="${v}" data-h="${k}" data-v="${v}" aria-pressed="${health[k] === v}">${n}</button>`).join('')}</span></li>`).join('')}</ul>`, 'Share check and start work'],
       repair: () => [`${b.health ? `<h3 class="sub">Health check</h3>${UI.healthHTML(b)}` : ''}${extrasBlock(b)}
         <details class="more"><summary>${icon('plus')} Found something else?</summary>
@@ -115,7 +112,7 @@
           <p style="margin:10px 0">${photoBtn('Add a photo', 'extra')}</p><div class="thumbs" id="xThumb"></div>
           <p class="err" id="xErr" role="alert" hidden></p><button type="button" class="btn line wide" data-extra>Ask the driver to approve</button></details>
         ${proofBlock(b)}
-        <h3 class="sub">Quality check</h3>${DB.QC.map(v => `<label class="check"><input type="checkbox" value="${v}" data-qc ${b.qc.includes(v) ? 'checked' : ''}> ${v}</label>`).join('')}`, 'Mark ready to collect'],
+        <label class="check"><input type="checkbox" data-qc ${b.qc.length ? 'checked' : ''}> Final checks done and car road tested</label>`, 'Mark ready to collect'],
       ready: () => [`${extrasBlock(b)}${proofBlock(b)}<h3 class="sub">Handover</h3>
         ${b.paid ? `<p class="note ok">${icon('check')}<span>Already paid ${b.paid === 'card' ? 'by demo card' : 'at the garage'}.</span></p>` : `<p class="lab">How did the customer pay ${gbp(DB.bookingTotal(b))}?</p>${chips('pm', ['Card at the garage', 'Cash', 'Bank transfer'], method)}`}
         <label class="check"><input type="checkbox" id="handed"> Keys handed back and work explained</label>`, 'Complete job'],
@@ -137,12 +134,11 @@
         ${['pending', 'confirmed'].includes(b.status) ? '<button type="button" class="link danger" data-cancel>Decline job</button>' : ''}
       </div><p class="err" id="jErr" role="alert" hidden></p>`,
       foot: stage[1] ? `<button type="button" class="btn wide" data-next data-main>${stage[1]}</button>${b.status === 'repair' && waiting ? '<p class="small">Waiting for the driver to answer the extra work</p>' : ''}` : '',
-      ready: root => { if (b.status === 'repair') $('#sheet [data-next]').disabled = waiting || $$('[data-qc]:checked', root).length < DB.QC.length; },
+      ready: root => { if (b.status === 'repair') $('#sheet [data-next]').disabled = waiting || !$('[data-qc]', root).checked; },
       change: async el => {
         if (el.hasAttribute('data-qc')) {
-          const done = $$('#sheet [data-qc]:checked').map(i => i.value);
-          DB.change(id, 'garage', '', x => { x.qc = done; });
-          $('#sheet [data-next]').disabled = waiting || done.length < DB.QC.length;
+          DB.change(id, 'garage', '', x => { x.qc = el.checked ? [...DB.QC] : []; });
+          $('#sheet [data-next]').disabled = waiting || !el.checked;
           return;
         }
         if (!el.dataset.photo) return;
@@ -255,14 +251,11 @@
           const open = all.filter(b => ACTIVE.includes(b.status)).sort((a, b) => a.date.localeCompare(b.date));
           const newReq = inbox().filter(r => !quoted(r)), p = strength(g), rs = DB.reviewsFor('g1');
           return `<div class="hello"><div><h1>Hi ${esc(g.owner.split(' ')[0])}</h1><p>${plural(open.filter(b => b.date === today).length, 'job')} today · ${plural(newReq.length, 'new request')}</p><a class="btn light" href="#requests">See new requests</a></div>
-            <figure class="ph"><img src="${DB.img('1663909315327-8796bb927cfb', 640, 420)}" alt="Handing back a car key"></figure></div>
+            </div>
             ${all.filter(b => b.issue && !b.issue.reply).map(b => `<div class="card boost"><div class="card-top"><div><h3>${esc(b.customer)} reported a problem</h3><p class="small">Reply today and offer a time. It protects your rating.</p></div><span class="pill red">Reply now</span></div><div class="card-act"><button type="button" class="btn sm" data-job="${b.id}">Open the job</button></div></div>`).join('')}
             <h2>Your workshop now</h2><ul class="stages">${STAGE_BOXES.map(([k, n, i]) => `<li><button type="button" data-stage="${k}">${icon(i)}<b>${all.filter(b => b.status === k).length}</b><span>${n}</span></button></li>`).join('')}</ul>
             <h2>Schedule</h2>${open.length ? `<div class="list">${open.map(b => `<button type="button" class="list-row" data-job="${b.id}"><span class="when">${UI.niceDate(b.date)}</span><span><b>${J[b.job].name}</b><span class="small">${esc(b.customer)} · ${esc(b.car.reg)}</span></span>${UI.pill(b.status, true)}</button>`).join('')}</div>` : APP.empty('No jobs booked yet.', '', 'calendar')}
-            ${newReq.length ? `<h2>New requests</h2><div class="cards">${newReq.slice(0, 3).map(reqCard).join('')}</div>` : ''}
-            <h2>Your numbers</h2>
-            <dl class="stats">${APP.stat('inbox', 'New requests', newReq.length)}${APP.stat('trending-up', 'Completed work', gbp(earned))}${APP.stat('star', 'Rating', rs.length ? DB.garageInfo('g1').rating : 'New')}${APP.stat('pound-sterling', 'Commission', '£0')}</dl>
-            ${p.pct < 100 ? `<div class="card boost"><div class="card-top"><div><h3>Win more work</h3><p class="small">Your profile is ${p.pct}% complete</p></div>${icon('sparkles', 'big')}</div><div class="gauge"><i style="width:${p.pct}%"></i></div><ul class="ticked">${p.items.filter(i => !i[1]).map(i => `<li class="off">${icon('plus')}${i[0]}</li>`).join('')}</ul><div class="card-act"><a class="btn sm" href="#profile">Finish profile</a></div></div>` : ''}`;
+            ${newReq.length ? `<h2>New requests</h2><div class="cards">${newReq.slice(0, 3).map(reqCard).join('')}</div>` : ''}`;
         },
         click: common
       },

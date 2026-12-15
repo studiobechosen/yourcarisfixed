@@ -1,4 +1,4 @@
-# Your Car Is Fixed
+# I Need A Mechanic
 
 Demo website connecting drivers with local garages in Sutton Coldfield and North Birmingham.
 
@@ -7,7 +7,7 @@ Demo website connecting drivers with local garages in Sutton Coldfield and North
 ## Try it
 | Who | Page | Log in |
 |---|---|---|
-| Visitor | `/`, `/garages`, `/garage` | none |
+| Visitor | `/`, `/garages`, `/garage`, `/help` | none |
 | Driver | `/login?as=driver` | pre-filled (`driver@demo.co.uk` / `demo1234`) |
 | Garage owner | `/login?as=garage` | pre-filled (`garage@demo.co.uk` / `demo1234`) |
 | Site owner | `/login?as=owner` | pre-filled (`owner@demo.co.uk` / `demo1234`) |
@@ -15,11 +15,11 @@ Demo website connecting drivers with local garages in Sutton Coldfield and North
 The demo password is public on purpose. It protects nothing.
 
 **Full loop**
-1. Driver: home page → reg and postcode → pick the job, or a symptom → date and photos → send.
+1. Driver: home page → reg and postcode → pick the job (or "Not sure") → where and when → send.
 2. Garage: build an itemised quote (parts, labour, warranty, message).
 3. Driver: compare quotes, ask a question, book.
 4. Garage: accept → check in → health check → extra work for approval → quality check → handover.
-5. Driver: approve extras, pay with the demo card, view the invoice and warranty, review or report a problem.
+5. Driver: approve extras, pay with the demo card after the work, view the invoice and warranty, review or report a problem.
 6. Site owner: verify garages, follow up problems, read contact messages.
 
 **Start again:** "Reset demo data" at the bottom of any dashboard.
